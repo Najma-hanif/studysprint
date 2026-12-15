@@ -39,6 +39,13 @@ describe("validateDeckName", () => {
     });
   });
 
+  it.each(["...", "_"])("rejects %s as having no letter or number", (name) => {
+    expect(validateDeckName(name)).toEqual({
+      ok: false,
+      error: "Name must contain at least one letter or number",
+    });
+  });
+
   it("accepts _ and . inside a name", () => {
     expect(validateDeckName("my_deck.v2")).toEqual({ ok: true, value: "my_deck.v2" });
   });
@@ -107,6 +114,18 @@ describe("validateCard", () => {
     expect(validateCard({ front: ' What does x < 5 && y > "3" mean? ', back: "x is under 5" })).toEqual({
       ok: true,
       value: { front: 'What does x < 5 && y > "3" mean?', back: "x is under 5" },
+    });
+  });
+
+  it("counts characters like the database, so 200 emoji are accepted", () => {
+    const card = { front: "🧪".repeat(200), back: "ok" };
+    expect(validateCard(card)).toEqual({ ok: true, value: card });
+  });
+
+  it("rejects 201 emoji on the back", () => {
+    expect(validateCard({ front: "q", back: "🧪".repeat(201) })).toEqual({
+      ok: false,
+      errors: { back: "Back must be 200 characters or less" },
     });
   });
 
