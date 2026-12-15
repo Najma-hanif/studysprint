@@ -22,6 +22,28 @@ export function validateDeckName(raw: string): NameResult {
   return { ok: true, value };
 }
 
+export const CARD_SIDE_MAX = 200;
+
+export type CardInput = { front: string; back: string };
+export type CardErrors = { front?: string; back?: string };
+export type CardResult = { ok: true; value: CardInput } | { ok: false; errors: CardErrors };
+
+function checkSide(label: "Front" | "Back", value: string): string | undefined {
+  if (value === "") return `${label} is required`;
+  if (value.length > CARD_SIDE_MAX) return `${label} must be ${CARD_SIDE_MAX} characters or less`;
+}
+
+// Cards allow any characters; they are stored via parameterized queries and escaped by React.
+export function validateCard(input: CardInput): CardResult {
+  const value = { front: input.front.trim(), back: input.back.trim() };
+  const errors: CardErrors = {};
+  const front = checkSide("Front", value.front);
+  const back = checkSide("Back", value.back);
+  if (front) errors.front = front;
+  if (back) errors.back = back;
+  return front || back ? { ok: false, errors } : { ok: true, value };
+}
+
 // Duplicate names (case-insensitive) get "-copyN" with the smallest free N.
 export function nextAvailableName(name: string, existing: string[]): string {
   const taken = new Set(existing.map((n) => n.toLowerCase()));
