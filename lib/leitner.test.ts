@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { nextBox, studyOrder } from "./leitner";
+import { countByBox, nextBox, studyOrder } from "./leitner";
+
+describe("countByBox", () => {
+  it("returns five zeros for an empty deck", () => {
+    expect(countByBox([])).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("counts cards in boxes 1, 1, 3, 5 as 2, 0, 1, 0, 1", () => {
+    expect(countByBox([{ box: 1 }, { box: 1 }, { box: 3 }, { box: 5 }])).toEqual([2, 0, 1, 0, 1]);
+  });
+});
 
 describe("nextBox", () => {
   it("moves a card in box 2 answered correctly to box 3", () => {
