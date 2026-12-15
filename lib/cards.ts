@@ -27,6 +27,18 @@ export async function listCards(deckId: string): Promise<Card[]> {
   return data;
 }
 
+export async function getCardBox(cardId: string): Promise<number | null> {
+  if (!UUID.test(cardId)) return null;
+  const { data, error } = await getSupabase().from("cards").select("box").eq("id", cardId).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.box ?? null;
+}
+
+export async function setCardBox(cardId: string, box: number): Promise<void> {
+  const { error } = await getSupabase().from("cards").update({ box }).eq("id", cardId);
+  if (error) throw new Error(error.message);
+}
+
 export async function insertCard(deckId: string, front: string, back: string): Promise<Card> {
   const { data, error } = await getSupabase()
     .from("cards")
