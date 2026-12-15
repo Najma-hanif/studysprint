@@ -102,6 +102,9 @@ create table cards (
 
 alter table decks enable row level security;
 alter table cards enable row level security;
+
+-- added with the "delete a deck" stretch goal (soft delete)
+alter table decks add column is_active boolean not null default true;
 ```
 
 The unique index guarantees no duplicate names even if two people save at the same moment; if an insert hits it, the server recomputes the suffix and retries once.
@@ -138,10 +141,11 @@ All logic tests go through these pure functions (no database, no UI):
 
 ## 10. Stretch goals (only after the core app is tested and live)
 
-- Edit a deck's name and a card's front/back (same validation rules).
-- Deactivate a deck: a soft delete (`is_active = false`) behind an "Are you sure?" step; the deck and its cards disappear from all screens. Cards cannot be deactivated individually.
-- Show how many cards are in each box, per deck.
-- GitHub Action running `npm test` on every push.
+- Edit a deck's name and a card's front/back (same validation rules). *Not built.*
+- ✅ Deactivate a deck: a soft delete (`is_active = false`) behind an "Are you sure?" step; the deck and its cards disappear from all screens. Cards cannot be deactivated individually. A deactivated deck's name stays reserved.
+- ✅ Show how many cards are in each box, per deck (`countByBox`, shown on the deck page).
+- ✅ GitHub Action running `npm test` and `npm run lint` on every push (`.github/workflows/test.yml`).
+- ✅ Code review with `/mattpocock-skills:code-review`, findings fixed.
 
 ## 11. Small additions made during the build
 

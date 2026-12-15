@@ -12,6 +12,7 @@ export async function getDeck(id: string): Promise<Deck | null> {
     .from("decks")
     .select("id, name, created_at")
     .eq("id", id)
+    .eq("is_active", true)
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data;

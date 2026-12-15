@@ -16,6 +16,9 @@ create table cards (
   created_at timestamptz not null default now()
 );
 
+-- Stretch goal: "delete" a deck = soft delete. Inactive decks are hidden everywhere.
+alter table decks add column is_active boolean not null default true;
+
 -- Lock both tables: no browser access. Only the server (secret key) can read and write.
 alter table decks enable row level security;
 alter table cards enable row level security;
