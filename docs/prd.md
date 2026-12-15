@@ -78,7 +78,7 @@ Applied in this order; the first failure is the message shown.
 **Card** (`validateCard({ front, back })`):
 1. Trim start and end of each field.
 2. Empty front → "Front is required"; empty back → "Back is required".
-3. Longer than 200 characters → "Front must be 200 characters or less" / "Back must be 200 characters or less".
+3. Longer than 200 characters → "Front must be 200 characters or less" / "Back must be 200 characters or less". Characters are counted like Postgres `char_length` (an emoji counts as 1).
 4. No character restrictions.
 
 ## 6. Data model (Supabase Postgres)
@@ -143,7 +143,16 @@ All logic tests go through these pure functions (no database, no UI):
 - Show how many cards are in each box, per deck.
 - GitHub Action running `npm test` on every push.
 
-## 11. Known limitations
+## 11. Small additions made during the build
+
+Found by code review (`/mattpocock-skills:code-review`) as beyond the original criteria; kept because they help without adding scope:
+- The home deck list shows each deck's card count ("2 cards").
+- Study mode shows "Card X of Y" and the current box as five squares (the box strip, also on the deck page).
+- After creating a deck, a short "Created “Name”" confirmation appears under the field.
+- Clicking the study card again flips it back to the question.
+- "Got it" / "Missed it" only accept a card that belongs to the deck being studied.
+
+## 12. Known limitations
 
 - No login: everyone who opens the site sees and adds to the same decks.
 - Supabase free projects pause after inactivity and must be restored from the dashboard.
