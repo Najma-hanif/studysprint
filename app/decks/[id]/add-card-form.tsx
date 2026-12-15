@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { addCard, type AddCardState } from "./actions";
 import { validateCard, type CardErrors } from "@/lib/validation";
+import { buttonPrimary, errorText, field } from "../../ui";
 
 export function AddCardForm({ deckId }: { deckId: string }) {
   const [state, formAction, pending] = useActionState<AddCardState, FormData>(
@@ -38,7 +39,7 @@ export function AddCardForm({ deckId }: { deckId: string }) {
         setBack("");
       }}
     >
-      <h2 className="text-xl font-semibold">Add a card</h2>
+      <h2 className="font-serif text-2xl font-semibold">Add a card</h2>
       <Field
         id="front"
         label="Front (question)"
@@ -59,12 +60,8 @@ export function AddCardForm({ deckId }: { deckId: string }) {
           recheck({ front, back: v });
         }}
       />
-      {state.formError && <p role="alert" className="text-sm text-red-600">{state.formError}</p>}
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-      >
+      {state.formError && <p role="alert" className="text-sm text-error">{state.formError}</p>}
+      <button type="submit" disabled={pending} className={`${buttonPrimary} self-start`}>
         {pending ? "Saving…" : "Add card"}
       </button>
     </form>
@@ -80,7 +77,7 @@ function Field(props: {
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={props.id} className="font-medium">
+      <label htmlFor={props.id} className="font-bold">
         {props.label}
       </label>
       <textarea
@@ -91,9 +88,9 @@ function Field(props: {
         onChange={(e) => props.onChange(e.target.value)}
         aria-invalid={Boolean(props.error)}
         aria-describedby={`${props.id}-error`}
-        className="rounded border border-gray-300 px-3 py-2"
+        className={field}
       />
-      <p id={`${props.id}-error`} role="alert" className="min-h-5 text-sm text-red-600">
+      <p id={`${props.id}-error`} role="alert" className={errorText}>
         {props.error ?? ""}
       </p>
     </div>

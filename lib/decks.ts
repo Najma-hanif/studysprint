@@ -6,13 +6,18 @@ export type Deck = { id: string; name: string; created_at: string };
 
 const UNIQUE_VIOLATION = "23505";
 
-export async function listDecks(): Promise<Deck[]> {
+export type DeckWithCount = Deck & { cardCount: number };
+
+export async function listDecks(): Promise<DeckWithCount[]> {
   const { data, error } = await getSupabase()
     .from("decks")
-    .select("id, name, created_at")
+    .select("id, name, created_at, cards(count)")
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return data;
+  return data.map(({ cards, ...deck }) => ({
+    ...deck,
+    cardCount: (cards as unknown as { count: number }[])[0]?.count ?? 0,
+  }));
 }
 
 // Escape LIKE wildcards so "_" and "." in names are matched literally.

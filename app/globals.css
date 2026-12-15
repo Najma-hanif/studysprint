@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* StudySprint tokens: a ruled index card on warm paper, one pen-blue accent. */
+@theme {
+  --color-paper: #faf7f0;
+  --color-ink: #1c2330;
+  --color-pen: #2b45b8;
+  --color-pen-dark: #213690;
+  --color-rule: #c9d6f2;
+  --color-margin: #d8566b;
+  --color-pencil: #5e6675;
+  --color-line: #e4ded1;
+  --color-error: #b3261e;
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-serif: var(--font-literata), Georgia, serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-pen);
+  outline-offset: 2px;
+}
+
+/* The index card: pale blue rules and a red margin line. */
+.index-card {
+  background-color: #fffdf8;
+  background-image:
+    linear-gradient(to right, transparent 2.75rem, var(--color-margin) 2.75rem, var(--color-margin) calc(2.75rem + 1.5px), transparent calc(2.75rem + 1.5px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), var(--color-rule) calc(2rem - 1px), var(--color-rule) 2rem);
+  background-position: 0 0, 0 2.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  box-shadow: 0 1px 0 var(--color-line), 0 12px 24px -16px rgb(28 35 48 / 0.35);
+}
+
+/* Card flip: the one animation, triggered by the person. */
+.flip {
+  perspective: 1200px;
+}
+.flip-inner {
+  display: grid;
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.flip-inner > * {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+.flip[data-flipped="true"] .flip-inner {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner {
+    transition: none;
+  }
 }

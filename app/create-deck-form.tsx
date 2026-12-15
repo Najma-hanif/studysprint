@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { createDeck, type CreateDeckState } from "./actions";
 import { validateDeckName } from "@/lib/validation";
+import { buttonPrimary, errorText, field } from "./ui";
 
 export function CreateDeckForm() {
   const [state, formAction, pending] = useActionState<CreateDeckState, FormData>(
@@ -30,10 +31,10 @@ export function CreateDeckForm() {
       noValidate
       className="flex flex-col gap-2"
     >
-      <label htmlFor="deck-name" className="font-medium">
+      <label htmlFor="deck-name" className="font-bold">
         New deck
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <input
           id="deck-name"
           name="name"
@@ -45,21 +46,20 @@ export function CreateDeckForm() {
           aria-invalid={Boolean(error)}
           aria-describedby="deck-name-error"
           placeholder="e.g. Biology"
-          className="flex-1 rounded border border-gray-300 px-3 py-2"
+          className={`${field} sm:flex-1`}
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-        >
-          {pending ? "Saving…" : "Create deck"}
+        <button type="submit" disabled={pending} className={buttonPrimary}>
+          {pending ? "Creating…" : "Create deck"}
         </button>
       </div>
-      <p id="deck-name-error" role="alert" className="min-h-5 text-sm text-red-600">
-        {error ?? ""}
-      </p>
-      {!error && state.savedName && !touched && (
-        <p className="text-sm text-green-700">Saved “{state.savedName}”</p>
+      {error || touched || !state.savedName ? (
+        <p id="deck-name-error" role="alert" className={errorText}>
+          {error ?? ""}
+        </p>
+      ) : (
+        <p role="status" className="min-h-5 text-sm text-pencil">
+          Created “{state.savedName}”
+        </p>
       )}
     </form>
   );

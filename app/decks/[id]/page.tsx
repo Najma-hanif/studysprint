@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeck, listCards } from "@/lib/cards";
+import { BackLink, BoxStrip, buttonPrimary } from "../../ui";
 import { AddCardForm } from "./add-card-form";
 
 export const dynamic = "force-dynamic";
@@ -12,36 +13,39 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
   const cards = await listCards(deck.id);
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-8 p-6">
-      <Link href="/" className="text-sm text-gray-600 underline">
-        ← All decks
-      </Link>
-      <h1 className="text-3xl font-bold">{deck.name}</h1>
-      {cards.length > 0 && (
-        <Link
-          href={`/decks/${deck.id}/study`}
-          className="self-start rounded bg-black px-4 py-2 text-white"
-        >
-          Study
-        </Link>
-      )}
-
-      <section className="flex flex-col gap-2">
-        <h2 className="text-xl font-semibold">Cards ({cards.length})</h2>
-        {cards.length === 0 ? (
-          <p className="text-gray-600">Add a card to start studying</p>
+    <main className="flex flex-col gap-10">
+      <header className="flex flex-col gap-4">
+        <BackLink href="/">All decks</BackLink>
+        <h1 className="font-serif text-4xl font-semibold tracking-tight">{deck.name}</h1>
+        {cards.length > 0 ? (
+          <Link href={`/decks/${deck.id}/study`} className={`${buttonPrimary} self-start`}>
+            Study {cards.length === 1 ? "1 card" : `${cards.length} cards`}
+          </Link>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <p className="text-pencil">Add a card to start studying</p>
+        )}
+      </header>
+
+      {cards.length > 0 && (
+        <section className="flex flex-col gap-3" aria-labelledby="cards-heading">
+          <h2 id="cards-heading" className="font-serif text-2xl font-semibold">
+            Cards
+          </h2>
+          <ul className="divide-y divide-line border-y border-line">
             {cards.map((card) => (
-              <li key={card.id} className="rounded border border-gray-200 px-3 py-2">
-                <p className="font-medium">{card.front}</p>
-                <p className="text-gray-700">{card.back}</p>
-                <p className="text-xs text-gray-500">Box {card.box}</p>
+              <li key={card.id} className="flex items-start justify-between gap-4 py-3.5">
+                <div className="min-w-0">
+                  <p className="font-serif text-lg break-words">{card.front}</p>
+                  <p className="break-words text-pencil">{card.back}</p>
+                </div>
+                <div className="pt-2">
+                  <BoxStrip box={card.box} />
+                </div>
               </li>
             ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
 
       <AddCardForm deckId={deck.id} />
     </main>
