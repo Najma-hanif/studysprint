@@ -24,6 +24,20 @@ export function BoxStrip({ box }: { box: number }) {
   );
 }
 
+// A row of five columns: how many cards are in each Leitner box.
+export function BoxCounts({ counts }: { counts: number[] }) {
+  return (
+    <dl className="grid max-w-sm grid-cols-5 border-y border-line text-center">
+      {counts.map((n, i) => (
+        <div key={i} className="flex flex-col py-2">
+          <dt className="text-xs text-pencil">Box {i + 1}</dt>
+          <dd className={`font-serif text-xl ${n === 0 ? "text-pencil/60" : ""}`}>{n}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link href={href} className="text-sm text-pencil underline underline-offset-4 hover:text-ink">

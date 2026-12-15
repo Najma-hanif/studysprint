@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeck, listCards } from "@/lib/cards";
-import { BackLink, BoxStrip, buttonPrimary } from "../../ui";
+import { countByBox } from "@/lib/leitner";
+import { BackLink, BoxCounts, BoxStrip, buttonPrimary } from "../../ui";
 import { AddCardForm } from "./add-card-form";
+import { DeleteDeck } from "./delete-deck";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +20,12 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
         <BackLink href="/">All decks</BackLink>
         <h1 className="font-serif text-4xl font-semibold tracking-tight">{deck.name}</h1>
         {cards.length > 0 ? (
-          <Link href={`/decks/${deck.id}/study`} className={`${buttonPrimary} self-start`}>
-            Study
-          </Link>
+          <>
+            <Link href={`/decks/${deck.id}/study`} className={`${buttonPrimary} self-start`}>
+              Study
+            </Link>
+            <BoxCounts counts={countByBox(cards)} />
+          </>
         ) : (
           <p className="text-pencil">Add a card to start studying</p>
         )}
@@ -48,6 +53,8 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
       )}
 
       <AddCardForm deckId={deck.id} />
+
+      <DeleteDeck deckId={deck.id} deckName={deck.name} cardCount={cards.length} />
     </main>
   );
 }

@@ -8,6 +8,13 @@ export function nextBox(box: number, correct: boolean): number {
   return correct ? Math.min(box + 1, MAX_BOX) : MIN_BOX;
 }
 
+// How many cards sit in each box: index 0 is box 1, index 4 is box 5.
+export function countByBox(cards: { box: number }[]): number[] {
+  const counts = Array<number>(MAX_BOX).fill(0);
+  for (const { box } of cards) counts[box - 1]++;
+  return counts;
+}
+
 type Studyable = { box: number; created_at: string };
 
 // Lowest box first; within a box, oldest card first. Returns a new array.
