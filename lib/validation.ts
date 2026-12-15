@@ -28,9 +28,14 @@ export type CardInput = { front: string; back: string };
 export type CardErrors = { front?: string; back?: string };
 export type CardResult = { ok: true; value: CardInput } | { ok: false; errors: CardErrors };
 
+// Count characters the way Postgres char_length does (an emoji is 1, not 2 UTF-16 units).
+function charLength(value: string): number {
+  return [...value].length;
+}
+
 function checkSide(label: "Front" | "Back", value: string): string | undefined {
   if (value === "") return `${label} is required`;
-  if (value.length > CARD_SIDE_MAX) return `${label} must be ${CARD_SIDE_MAX} characters or less`;
+  if (charLength(value) > CARD_SIDE_MAX) return `${label} must be ${CARD_SIDE_MAX} characters or less`;
 }
 
 // Cards allow any characters; they are stored via parameterized queries and escaped by React.
