@@ -27,9 +27,15 @@ export async function listCards(deckId: string): Promise<Card[]> {
   return data;
 }
 
-export async function getCardBox(cardId: string): Promise<number | null> {
-  if (!UUID.test(cardId)) return null;
-  const { data, error } = await getSupabase().from("cards").select("box").eq("id", cardId).maybeSingle();
+// Returns null unless the card exists AND belongs to the given deck.
+export async function getCardBox(deckId: string, cardId: string): Promise<number | null> {
+  if (!UUID.test(cardId) || !UUID.test(deckId)) return null;
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .select("box")
+    .eq("id", cardId)
+    .eq("deck_id", deckId)
+    .maybeSingle();
   if (error) throw new Error(error.message);
   return data?.box ?? null;
 }

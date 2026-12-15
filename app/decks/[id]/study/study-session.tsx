@@ -20,10 +20,9 @@ export function StudySession(props: { deckId: string; cards: StudyCard[] }) {
   if (index >= cards.length) {
     return (
       <div className="index-card flex min-h-64 flex-col justify-center gap-4 py-10 pr-6 pl-16">
-        <h2 className="font-serif text-3xl font-semibold">Session complete</h2>
-        <p className="text-lg">
-          You got {correctCount} of {cards.length}
-        </p>
+        <h2 className="font-serif text-3xl font-semibold">
+          Session complete — you got {correctCount} of {cards.length}
+        </h2>
         <Link href={`/decks/${deckId}`} className={`${buttonPrimary} self-start`}>
           Back to deck
         </Link>

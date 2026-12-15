@@ -19,7 +19,7 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
         <h1 className="font-serif text-4xl font-semibold tracking-tight">{deck.name}</h1>
         {cards.length > 0 ? (
           <Link href={`/decks/${deck.id}/study`} className={`${buttonPrimary} self-start`}>
-            Study {cards.length === 1 ? "1 card" : `${cards.length} cards`}
+            Study
           </Link>
         ) : (
           <p className="text-pencil">Add a card to start studying</p>

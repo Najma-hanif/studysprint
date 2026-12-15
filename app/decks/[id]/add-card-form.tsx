@@ -1,44 +1,47 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState, useTransition } from "react";
 import { addCard, type AddCardState } from "./actions";
 import { validateCard, type CardErrors } from "@/lib/validation";
 import { buttonPrimary, errorText, field } from "../../ui";
 
 export function AddCardForm({ deckId }: { deckId: string }) {
-  const [state, formAction, pending] = useActionState<AddCardState, FormData>(
-    addCard.bind(null, deckId),
-    {},
-  );
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
   const [clientErrors, setClientErrors] = useState<CardErrors | null>(null);
+  const [state, setState] = useState<AddCardState>({});
+  const [pending, startTransition] = useTransition();
 
   const errors = clientErrors ?? state.errors ?? {};
 
   function recheck(next: { front: string; back: string }) {
+    setState({}); // an old server message no longer applies once the text changes
     if (clientErrors) {
-      const r = validateCard(next);
-      setClientErrors(r.ok ? {} : r.errors);
+      const check = validateCard(next);
+      setClientErrors(check.ok ? {} : check.errors);
     }
   }
 
-  return (
-    <form
-      noValidate
-      className="flex flex-col gap-3"
-      action={async (formData) => {
-        const r = validateCard({ front, back });
-        if (!r.ok) {
-          setClientErrors(r.errors);
-          return;
-        }
-        setClientErrors(null);
-        await formAction(formData);
+  function submit(formData: FormData) {
+    const check = validateCard({ front, back });
+    if (!check.ok) {
+      setClientErrors(check.errors);
+      return;
+    }
+    setClientErrors(null);
+    startTransition(async () => {
+      // Wait for the server's answer: keep the text if it was rejected.
+      const result = await addCard(deckId, {}, formData);
+      setState(result);
+      if (result.saved) {
         setFront("");
         setBack("");
-      }}
-    >
+      }
+    });
+  }
+
+  return (
+    <form noValidate className="flex flex-col gap-3" action={submit}>
       <h2 className="font-serif text-2xl font-semibold">Add a card</h2>
       <Field
         id="front"

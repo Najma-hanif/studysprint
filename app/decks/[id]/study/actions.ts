@@ -13,8 +13,8 @@ export async function answerCard(
   correct: boolean,
 ): Promise<AnswerResult> {
   try {
-    const box = await getCardBox(cardId);
-    if (box === null) return { ok: false, error: "This card no longer exists" };
+    const box = await getCardBox(deckId, cardId);
+    if (box === null) return { ok: false, error: "This card is not in this deck" };
     const newBox = nextBox(box, correct === true);
     await setCardBox(cardId, newBox);
     revalidatePath(`/decks/${deckId}`);
